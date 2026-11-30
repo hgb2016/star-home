@@ -20,3 +20,6 @@ mini/project.private.config.json
 
 # 本地服务器日志
 *.log
+
+# 构建产物
+dist/
