@@ -1,0 +1,10 @@
+{
+  "description": "星轨：新家园 — 小程序版（原生组件）",
+  "packOptions": { "ignore": [] },
+  "setting": { "urlCheck": false, "es6": true, "enhance": true, "minified": true },
+  "compileType": "miniprogram",
+  "simulatorType": "wechat",
+  "appid": "touristappid",
+  "projectname": "star-home-mp",
+  "condition": {}
+}

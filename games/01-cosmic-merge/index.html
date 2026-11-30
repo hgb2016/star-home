@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星球合成 · Cosmic Merge</title>
+<style>
+  :root{
+    --void:#05060d;
+    --ink:#eae5da;
+    --muted:#767d8e;
+    --gold:#d8b26a;
+    --line:rgba(255,255,255,.09);
+    --mono:"SF Mono","JetBrains Mono",Menlo,monospace;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--void);color:var(--ink);
+    font-family:var(--sans);user-select:none;-webkit-user-select:none;touch-action:none}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:14px;background:radial-gradient(120% 90% at 50% 22%,#0c1230 0%,#060916 46%,#020309 100%)}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-repeat:repeat;background-size:420px 420px;
+    background-image:
+      radial-gradient(1.2px 1.2px at 30px 40px, rgba(255,255,255,.55), transparent 100%),
+      radial-gradient(1px 1px at 170px 90px, rgba(200,220,255,.45), transparent 100%),
+      radial-gradient(1.4px 1.4px at 300px 210px, rgba(255,255,255,.5), transparent 100%),
+      radial-gradient(1px 1px at 90px 300px, rgba(230,215,255,.4), transparent 100%),
+      radial-gradient(1px 1px at 250px 360px, rgba(255,255,255,.35), transparent 100%),
+      radial-gradient(1.2px 1.2px at 380px 120px, rgba(255,240,210,.45), transparent 100%),
+      radial-gradient(1px 1px at 40px 180px, rgba(255,255,255,.3), transparent 100%);
+    opacity:.85}
+  #shell{position:relative;z-index:1}
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  #shell{display:flex;flex-direction:column;height:100%;max-height:100%;width:100%;
+    align-items:center;gap:10px;position:relative;z-index:1}
+
+  header{display:flex;width:100%;max-width:460px;justify-content:space-between;
+    align-items:flex-end;padding:0 2px}
+  .brand{font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:var(--gold);opacity:.85}
+  .brand b{display:block;font-family:var(--sans);font-size:15px;letter-spacing:.06em;
+    color:var(--ink);font-weight:600;margin-top:5px;opacity:1}
+  .scores{display:flex;gap:18px;text-align:right}
+  .scores div{font-family:var(--mono)}
+  .scores u{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--muted);
+    text-decoration:none;margin-bottom:3px}
+  .scores b{font-size:17px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+  #best{color:var(--gold)}
+
+  #wrap{position:relative;aspect-ratio:460/700;height:min(78vh,700px);max-width:100%;
+    filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+  canvas{display:block;width:100%;height:100%;border-radius:6px}
+
+  #hint{position:absolute;left:50%;top:32%;transform:translateX(-50%);
+    font-size:12.5px;color:#9aa2b3;letter-spacing:.08em;pointer-events:none;
+    transition:opacity .7s;text-align:center;line-height:1.9}
+  #hint b{color:var(--gold);font-weight:500}
+  #hint.off{opacity:0}
+
+  footer{display:flex;width:100%;max-width:460px;gap:8px;justify-content:center;padding:0 2px}
+  .btn{flex:0 0 auto;padding:9px 18px;border-radius:100px;font-family:var(--sans);
+    font-size:12px;letter-spacing:.08em;cursor:pointer;transition:.2s;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted)}
+  .btn:hover{color:var(--ink);border-color:rgba(216,178,106,.4);background:rgba(216,178,106,.07)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#11131d;font-weight:600}
+  .btn.primary:hover{background:#e8c883;color:#11131d}
+
+  /* 游戏结束 / 广告 遮罩 */
+  #veil{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(2,3,9,.84);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .45s}
+  #veil.on{opacity:1;pointer-events:auto}
+  #panel{width:min(360px,100%);padding:32px 28px 26px;text-align:center;
+    border:1px solid rgba(216,178,106,.2);
+    background:linear-gradient(160deg,rgba(20,24,42,.98),rgba(8,10,18,.99));
+    box-shadow:0 40px 100px rgba(0,0,0,.75);
+    transform:translateY(12px);transition:transform .55s cubic-bezier(.22,1,.36,1)}
+  #veil.on #panel{transform:none}
+  #panel h2{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--gold);
+    text-transform:uppercase;margin-bottom:18px;font-weight:400}
+  #panel .big{font-family:var(--mono);font-size:42px;letter-spacing:-.02em;line-height:1;
+    color:#f4eede;margin-bottom:6px}
+  #panel .sub{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:26px}
+  #panel .acts{display:flex;flex-direction:column;gap:8px}
+  #panel .btn{width:100%;padding:13px}
+  .adnote{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#4b5265;margin-top:16px}
+
+  #adbox{width:min(360px,100%);aspect-ratio:16/9;display:flex;align-items:center;
+    justify-content:center;flex-direction:column;gap:10px;
+    border:1px dashed rgba(255,255,255,.16);border-radius:4px;margin-bottom:20px;
+    background:rgba(255,255,255,.02)}
+  #adbox .t{font-family:var(--mono);font-size:30px;color:var(--gold)}
+  #adbox .l{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#4b5265}
+
+  @media (max-height:700px){
+    #wrap{height:min(72vh,700px)}
+    .brand b{font-size:13px}
+    .scores b{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div id="shell">
+  <header>
+    <div class="brand">COSMIC MERGE<b>星球合成</b></div>
+    <div class="scores">
+      <div><u>SCORE</u><b id="score">0</b></div>
+      <div><u>BEST</u><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="hint">移动手指选中位置 · <b>松手投放</b><br>两个相同天体撞在一起就会合成</div>
+  </div>
+
+  <footer>
+    <button class="btn" id="btnRestart">重新开始</button>
+    <button class="btn" id="btnSound">音效 开</button>
+  </footer>
+</div>
+
+<div id="veil">
+  <div id="panel"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ══════════════════ 配置 ══════════════════ */
+const W = 460, H = 700;
+const LEFT = 14, RIGHT = 446, TOPLINE = 132, BOTTOM = 686;
+const G = 2100, REST = 0.06, SUB = 4;
+const DROP_Y = 82, DROP_COOLDOWN = 340;
+
+const TIERS = [
+  { n:'陨石', r:16,  a:'#9b8d7e', b:'#3b342c' },
+  { n:'月球', r:22,  a:'#e4e0d4', b:'#6d685d' },
+  { n:'水星', r:29,  a:'#a89786', b:'#4a3f34' },
+  { n:'火星', r:37,  a:'#e0653c', b:'#5e2210' },
+  { n:'金星', r:46,  a:'#f2cf6b', b:'#7d5c1c' },
+  { n:'地球', r:56,  a:'#5fa9ec', b:'#12305e' },
+  { n:'海王星',r:67, a:'#4a5fe0', b:'#141f63' },
+  { n:'天王星',r:79, a:'#8fe6ee', b:'#2a6b7a' },
+  { n:'土星', r:92,  a:'#f0dca8', b:'#7d6437' },
+  { n:'木星', r:106, a:'#d99a63', b:'#5c3519' },
+  { n:'太阳', r:124, a:'#ffe9a0', b:'#e05604' }
+];
+const MAXT = TIERS.length - 1;
+
+/* ══════════════════ 音效 ══════════════════ */
+let AC = null, muted = false;
+function ac(){
+  if (muted) return null;
+  if (!AC) { try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return null; } }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function beep(freq, dur, type, vol, to){
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type||'sine';
+  o.frequency.setValueAtTime(freq, a.currentTime);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, a.currentTime+dur);
+  g.gain.setValueAtTime(vol, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(); o.stop(a.currentTime+dur+.02);
+}
+const sfxMerge = t => { const f = 300 + t*95; beep(f,.16,'triangle',.10,f*2.1); beep(f*1.5,.07,'sine',.04,f*2.6); };
+const sfxDrop  = () => beep(180,.08,'sine',.05,110);
+const sfxOver  = () => { [392,311,233,175].forEach((f,i)=>setTimeout(()=>beep(f,.5,'sine',.07,f*.8), i*130)); };
+const sfxWin   = () => { [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.7,'sine',.08,f), i*90)); };
+
+/* ══════════════════ 状态 ══════════════════ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let bodies = [], particles = [], pops = [];
+let score = 0, best = +(localStorage.getItem('cm_best')||0), over = false;
+let nextTier = 0, curX = W/2, lastDrop = 0, combo = 0, comboT = 0;
+let shake = 0, hintEl = document.getElementById('hint');
+
+const scoreEl = document.getElementById('score');
+const bestEl  = document.getElementById('best');
+bestEl.textContent = best;
+
+/* ══════════════════ 画布尺寸 ══════════════════ */
+function fitCanvas(){
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const w = Math.round(W*dpr), h = Math.round(H*dpr);
+  // 尺寸没变就不要动 canvas.width —— 赋值会清空画布并丢帧
+  if (cv.width !== w || cv.height !== h){
+    cv.width = w; cv.height = h;
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+
+/* ══════════════════ 物理 ══════════════════ */
+function randTier(){
+  // 只在前 4 档里出新的
+  return Math.floor(Math.random()*4);
+}
+
+function spawn(tier, x, y){
+  const t = TIERS[tier];
+  return { tier, x, y, vx:0, vy:0, r:t.r, rot:Math.random()*6.28, dead:false, mergeT:0, abov:0 };
+}
+
+function drop(){
+  if (over) return;
+  const now = performance.now();
+  if (now - lastDrop < DROP_COOLDOWN) return;
+  lastDrop = now;
+  const r = TIERS[nextTier].r;
+  const x = Math.max(LEFT + r, Math.min(RIGHT - r, curX));
+  const b = spawn(nextTier, x, DROP_Y);
+  b.vy = 40;
+  bodies.push(b);
+  nextTier = randTier();
+  sfxDrop();
+  hintEl.classList.add('off');
+}
+
+function stepPhysics(dt){
+  const h = dt / SUB;
+  for (let s=0; s<SUB; s++){
+    for (const b of bodies){
+      if (b.dead) continue;
+      b.vy += G*h;
+      b.x += b.vx*h; b.y += b.vy*h;
+      b.rot += b.vx*h*0.006;
+    }
+    for (let it=0; it<3; it++){
+      for (let i=0; i<bodies.length; i++){
+        const a = bodies[i]; if (a.dead) continue;
+        for (let j=i+1; j<bodies.length; j++){
+          const b = bodies[j]; if (b.dead) continue;
+          resolvePair(a, b);
+        }
+      }
+      for (const b of bodies){ if (!b.dead) resolveWalls(b); }
+    }
+  }
+  // 清理
+  bodies = bodies.filter(b => !b.dead);
+}
+
+function resolvePair(a, b){
+  if (a.dead || b.dead) return;
+  const dx = b.x-a.x, dy = b.y-a.y;
+  const d2 = dx*dx + dy*dy;
+  const minD = a.r + b.r;
+  if (d2 > minD*minD || d2 === 0) return;
+
+  // 同档 → 合成
+  if (a.tier === b.tier && a.tier < MAXT){
+    mergeBodies(a, b);
+    return;
+  }
+
+  const d = Math.sqrt(d2);
+  const nx = dx/d, ny = dy/d;
+  const ov = minD - d;
+  const ma = a.r*a.r, mb = b.r*b.r, tot = ma+mb;
+
+  a.x -= nx*ov*(mb/tot); a.y -= ny*ov*(mb/tot);
+  b.x += nx*ov*(ma/tot); b.y += ny*ov*(ma/tot);
+
+  const rvx = b.vx-a.vx, rvy = b.vy-a.vy;
+  const vn = rvx*nx + rvy*ny;
+  if (vn < 0){
+    const j = -(1+REST)*vn / (1/ma + 1/mb);
+    a.vx -= j*nx/ma; a.vy -= j*ny/ma;
+    b.vx += j*nx/mb; b.vy += j*ny/mb;
+    // 切向摩擦
+    const tx = -ny, ty = nx;
+    const vt = rvx*tx + rvy*ty;
+    const jt = -vt*0.35 / (1/ma + 1/mb);
+    a.vx -= jt*tx/ma; a.vy -= jt*ty/ma;
+    b.vx += jt*tx/mb; b.vy += jt*ty/mb;
+  }
+}
+
+function resolveWalls(b){
+  if (b.x - b.r < LEFT){ b.x = LEFT + b.r; if (b.vx < 0) b.vx = -b.vx*REST; }
+  if (b.x + b.r > RIGHT){ b.x = RIGHT - b.r; if (b.vx > 0) b.vx = -b.vx*REST; }
+  if (b.y + b.r > BOTTOM){ b.y = BOTTOM - b.r; if (b.vy > 0) b.vy = -b.vy*REST; b.vx *= 0.9; }
+}
+
+function mergeBodies(a, b){
+  a.dead = true; b.dead = true;
+  const t = a.tier + 1;
+  const nb = spawn(t, (a.x+b.x)/2, (a.y+b.y)/2);
+  nb.vx = (a.vx+b.vx)*0.5; nb.vy = (a.vy+b.vy)*0.5;
+  nb.mergeT = 1;
+  bodies.push(nb);
+
+  // 连击
+  const now = performance.now();
+  combo = (now - comboT < 900) ? combo+1 : 1;
+  comboT = now;
+
+  const gain = (t+1)*8 * Math.max(1, combo);
+  score += gain;
+  scoreEl.textContent = score;
+  pops.push({ x:nb.x, y:nb.y, t:1, txt:'+'+gain, big: combo>=3 });
+
+  burst(nb.x, nb.y, TIERS[t].a, 6 + t*2);
+  shake = Math.min(9, 2 + t*0.7);
+  sfxMerge(t);
+
+  if (t === MAXT){
+    sfxWin();
+    burst(nb.x, nb.y, '#ffd166', 60);
+    shake = 16;
+  }
+}
+
+function burst(x, y, color, n){
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = 40 + Math.random()*180;
+    particles.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 40,
+      life:1, max:.5+Math.random()*.5, r:1+Math.random()*2.2, c:color });
+  }
+}
+
+/* ══════════════════ 游戏结束判定 ══════════════════ */
+function checkOver(dt){
+  let danger = false;
+  for (const b of bodies){
+    if (b.dead) continue;
+    const top = b.y - b.r;
+    const still = Math.abs(b.vx) < 26 && Math.abs(b.vy) < 26;
+    if (top < TOPLINE && still) b.abov += dt; else b.abov = 0;
+    if (b.abov > 1.35) danger = true;
+  }
+  if (danger) gameOver();
+}
+
+function gameOver(){
+  if (over) return;
+  over = true;
+  sfxOver();
+  if (score > best){ best = score; localStorage.setItem('cm_best', best); bestEl.textContent = best; }
+  setTimeout(() => {
+    showPanel(`
+      <h2>Centrifugal Collapse</h2>
+      <div class="big">${score}</div>
+      <div class="sub">本次得分 · 最佳 ${best}</div>
+      <div class="acts">
+        <button class="btn primary" id="pRevive">看广告 · 清空顶部续命</button>
+        <button class="btn" id="pRestart">重新开始</button>
+      </div>
+      <div class="adnote">AD PLACEHOLDER · REWARDED VIDEO</div>
+    `);
+    document.getElementById('pRevive').onclick = () => {
+      hidePanel();
+      setTimeout(playAd, 260);
+    };
+    document.getElementById('pRestart').onclick = () => { hidePanel(); restart(); };
+  }, 620);
+}
+
+/* ══════════════════ 广告占位 ══════════════════ */
+function playAd(){
+  let left = 3;
+  showPanel(`
+    <div id="adbox"><div class="t" id="adT">3</div><div class="l">模拟广告 · 3 秒</div></div>
+    <div class="adnote">正式上架时替换为平台 SDK</div>
+  `);
+  const tick = setInterval(() => {
+    left--;
+    const el = document.getElementById('adT');
+    if (el) el.textContent = left > 0 ? left : '✓';
+    if (left <= 0){
+      clearInterval(tick);
+      setTimeout(() => { hidePanel(); revive(); }, 380);
+    }
+  }, 1000);
+}
+
+function revive(){
+  // 清掉危险区以上的天体
+  bodies = bodies.filter(b => b.dead || (b.y - b.r) > TOPLINE + 26 || b.y > TOPLINE + 180);
+  over = false;
+}
+
+function showPanel(html){
+  const p = document.getElementById('panel');
+  p.innerHTML = html;
+  document.getElementById('veil').classList.add('on');
+}
+function hidePanel(){
+  document.getElementById('veil').classList.remove('on');
+}
+
+/* ══════════════════ 渲染 ══════════════════ */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // 容器底
+  const TOP = TOPLINE - 46;
+  const g = ctx.createLinearGradient(0,TOP,0,BOTTOM);
+  g.addColorStop(0,'rgba(28,38,74,.94)');
+  g.addColorStop(.45,'rgba(14,19,42,.96)');
+  g.addColorStop(1,'rgba(6,9,20,.98)');
+  ctx.fillStyle = g;
+  roundRect(LEFT, TOP, RIGHT-LEFT, BOTTOM-TOP, 12);
+  ctx.fill();
+
+  // 底部微光
+  const glow = ctx.createRadialGradient(W/2, BOTTOM, 20, W/2, BOTTOM, 260);
+  glow.addColorStop(0,'rgba(90,120,220,.13)');
+  glow.addColorStop(1,'rgba(90,120,220,0)');
+  ctx.save(); roundRect(LEFT, TOP, RIGHT-LEFT, BOTTOM-TOP, 12); ctx.clip();
+  ctx.fillStyle = glow; ctx.fillRect(LEFT, TOP, RIGHT-LEFT, BOTTOM-TOP);
+  ctx.restore();
+
+  // 危险区染色
+  const dz = ctx.createLinearGradient(0,TOP,0,TOPLINE+8);
+  dz.addColorStop(0,'rgba(220,70,70,.10)');
+  dz.addColorStop(1,'rgba(220,70,70,0)');
+  ctx.save(); roundRect(LEFT, TOP, RIGHT-LEFT, BOTTOM-TOP, 12); ctx.clip();
+  ctx.fillStyle = dz; ctx.fillRect(LEFT, TOP, RIGHT-LEFT, TOPLINE-TOP+8);
+  ctx.restore();
+
+  // 危险线
+  ctx.save();
+  ctx.setLineDash([5,7]);
+  ctx.strokeStyle = over ? 'rgba(230,80,60,.85)' : 'rgba(216,178,106,.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(LEFT+6, TOPLINE); ctx.lineTo(RIGHT-6, TOPLINE); ctx.stroke();
+  ctx.restore();
+
+  // 侧壁
+  ctx.strokeStyle = 'rgba(150,175,235,.16)';
+  ctx.lineWidth = 1.2;
+  roundRect(LEFT, TOP, RIGHT-LEFT, BOTTOM-TOP, 12);
+  ctx.stroke();
+
+  // 顶部高光
+  ctx.strokeStyle = 'rgba(255,255,255,.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(LEFT+14, TOP+.5); ctx.lineTo(RIGHT-14, TOP+.5);
+  ctx.stroke();
+
+  // 天体
+  for (const b of bodies) drawBody(b);
+
+  // 投放指示
+  if (!over){
+    const r = TIERS[nextTier].r;
+    const x = Math.max(LEFT+r, Math.min(RIGHT-r, curX));
+    ctx.save();
+    ctx.globalAlpha = .9;
+    drawBody({ tier: nextTier, x, y: DROP_Y, r, rot: 0, ghost:true });
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = .16;
+    ctx.strokeStyle = TIERS[nextTier].a;
+    ctx.setLineDash([3,9]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, DROP_Y + r + 6); ctx.lineTo(x, BOTTOM); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 粒子
+  for (const p of particles){
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 得分飘字
+  for (const p of pops){
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p.t*1.4);
+    ctx.fillStyle = p.big ? '#ffd166' : '#eae5da';
+    ctx.font = `600 ${p.big?22:17}px "SF Mono",Menlo,monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(p.txt, p.x, p.y - (1-p.t)*46);
+    ctx.restore();
+  }
+}
+
+function drawBody(b){
+  const t = TIERS[b.tier];
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  if (b.rot) ctx.rotate(b.rot);
+
+  // 外发光
+  if (b.tier >= 8){
+    ctx.shadowColor = t.a;
+    ctx.shadowBlur = b.tier >= 10 ? 46 : 22;
+  }
+
+  const rg = ctx.createRadialGradient(-b.r*.32, -b.r*.36, b.r*.06, 0, 0, b.r*1.04);
+  rg.addColorStop(0, t.a);
+  rg.addColorStop(.62, mix(t.a, t.b, .45));
+  rg.addColorStop(1, t.b);
+
+  ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7);
+  ctx.fillStyle = rg; ctx.fill();
+
+  if (!b.ghost){
+    // 条带（行星纹理）
+    if (b.tier >= 3){
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0,0,b.r,0,7); ctx.clip();
+      ctx.globalAlpha = .16;
+      for (let i=-2;i<=2;i++){
+        ctx.fillStyle = i%2 ? t.b : t.a;
+        const yy = i*b.r*0.36;
+        ctx.beginPath();
+        ctx.ellipse(0, yy, b.r*1.1, b.r*0.13, 0, 0, 7);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // 轮廓光
+    ctx.beginPath(); ctx.arc(0,0,b.r-0.5,0,7);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // 土星环
+  if (b.tier === 8 && !b.ghost){
+    ctx.beginPath();
+    ctx.ellipse(0, 0, b.r*1.62, b.r*0.44, -.22, 0, 7);
+    ctx.strokeStyle = 'rgba(238,218,166,.62)';
+    ctx.lineWidth = b.r*0.11; ctx.stroke();
+  }
+  // 太阳光晕
+  if (b.tier === 10 && !b.ghost){
+    const glow = ctx.createRadialGradient(0,0,b.r*.6,0,0,b.r*1.9);
+    glow.addColorStop(0,'rgba(255,209,102,.36)');
+    glow.addColorStop(1,'rgba(255,209,102,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0,0,b.r*1.9,0,7); ctx.fill();
+  }
+  // 合成闪光
+  if (b.mergeT > 0){
+    ctx.globalAlpha = b.mergeT;
+    ctx.beginPath(); ctx.arc(0,0,b.r*(1+(1-b.mergeT)*0.8),0,7);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function mix(c1,c2,t){
+  const p = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const a = p(c1), b = p(c2);
+  return `rgb(${a[0]+(b[0]-a[0])*t|0},${a[1]+(b[1]-a[1])*t|0},${a[2]+(b[2]-a[2])*t|0})`;
+}
+
+/* ══════════════════ 主循环 ══════════════════ */
+let last = performance.now();
+function loop(now){
+  let dt = (now - last) / 1000;
+  last = now;
+  dt = Math.max(0, Math.min(dt, 0.05));
+
+  if (!over){
+    stepPhysics(dt);
+    checkOver(dt);
+  }
+
+  for (const p of particles){
+    p.life -= dt / p.max;
+    p.vy += 620*dt;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+  }
+  particles = particles.filter(p => p.life > 0);
+
+  for (const p of pops){ p.t -= dt*1.5; }
+  pops = pops.filter(p => p.t > 0);
+
+  for (const b of bodies){ if (b.mergeT > 0) b.mergeT -= dt*3.2; }
+
+  if (shake > 0){
+    const s = shake;
+    ctx.save();
+    ctx.translate((Math.random()-.5)*s, (Math.random()-.5)*s);
+    draw();
+    ctx.restore();
+    shake *= 0.86;
+    if (shake < 0.4) shake = 0;
+  } else {
+    draw();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════ 输入 ══════════════════ */
+function toX(e){
+  const r = cv.getBoundingClientRect();
+  return (e.clientX - r.left) / r.width * W;
+}
+cv.addEventListener('pointermove', e => {
+  if (over) return;
+  curX = toX(e);
+});
+cv.addEventListener('pointerdown', e => {
+  if (over) return;
+  curX = toX(e);
+  e.preventDefault();
+});
+cv.addEventListener('pointerup', e => {
+  if (over) return;
+  curX = toX(e);
+  drop();
+});
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); drop(); }
+  if (e.code === 'ArrowLeft') curX -= 18;
+  if (e.code === 'ArrowRight') curX += 18;
+  curX = Math.max(LEFT, Math.min(RIGHT, curX));
+});
+
+/* ══════════════════ 控制 ══════════════════ */
+function restart(){
+  bodies = []; particles = []; pops = [];
+  score = 0; over = false; combo = 0; comboT = 0; shake = 0;
+  nextTier = randTier(); lastDrop = 0; curX = W/2;
+  scoreEl.textContent = '0';
+  hintEl.classList.remove('off');
+}
+
+document.getElementById('btnRestart').onclick = restart;
+document.getElementById('btnSound').onclick = e => {
+  muted = !muted;
+  e.currentTarget.textContent = '音效 ' + (muted ? '关' : '开');
+  e.currentTarget.style.color = muted ? '#4b5265' : '';
+};
+
+/* ══════════════════ 启动 ══════════════════ */
+restart();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

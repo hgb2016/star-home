@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>从夸克到宇宙 · Cosmic Idle</title>
+<style>
+  :root{
+    --void:#04050c;
+    --ink:#ece7db;
+    --muted:#7a8192;
+    --gold:#d8b26a;
+    --dim:rgba(255,255,255,.075);
+    --mono:"SF Mono","JetBrains Mono",Menlo,monospace;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+    --serif:"Songti SC","Noto Serif SC",Georgia,serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--void);color:var(--ink);
+    font-family:var(--sans);user-select:none;-webkit-user-select:none}
+  body{display:flex;align-items:center;justify-content:center;padding:16px;
+    background:radial-gradient(130% 100% at 30% 10%,#141d44 0%,#0a1030 30%,#05070f 70%,#020309 100%)}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-repeat:repeat;background-size:520px 520px;opacity:.7;
+    background-image:
+      radial-gradient(1.3px 1.3px at 40px 60px, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 200px 130px, rgba(200,220,255,.42), transparent),
+      radial-gradient(1.5px 1.5px at 380px 260px, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 110px 380px, rgba(235,220,255,.38), transparent),
+      radial-gradient(1px 1px at 300px 460px, rgba(255,255,255,.3), transparent),
+      radial-gradient(1.2px 1.2px at 460px 180px, rgba(255,242,214,.42), transparent)}
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  #app{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr 1fr;gap:26px;
+    width:100%;max-width:1040px;height:100%;max-height:720px}
+
+  /* ══ 左：能量与核心 ══ */
+  #left{display:flex;flex-direction:column;justify-content:space-between;
+    border:1px solid var(--dim);border-radius:4px;padding:26px 28px;
+    background:linear-gradient(165deg,rgba(18,24,52,.7),rgba(6,9,20,.85));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 30px 70px rgba(0,0,0,.5)}
+
+  .eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:var(--gold);opacity:.85}
+  .tierline{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+  .tierline h1{font-family:var(--serif);font-size:26px;font-weight:400;letter-spacing:.05em}
+  .tierline span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+
+  #energy{font-family:var(--mono);font-size:46px;line-height:1;letter-spacing:-.03em;
+    color:#f6f0e0;margin-top:auto;padding-top:18px;transition:color .3s}
+  #rate{font-family:var(--mono);font-size:13px;color:var(--gold);letter-spacing:.04em;margin-top:8px}
+
+  #orbwrap{display:flex;justify-content:center;margin:18px 0 6px;flex:1;align-items:center}
+  #orb{width:min(190px,42vh);aspect-ratio:1;border-radius:50%;cursor:pointer;
+    position:relative;transition:transform .08s ease;
+    background:radial-gradient(circle at 34% 30%,var(--o1,#ffeec2),var(--o2,#c98a2e) 58%,var(--o3,#40250a) 100%);
+    box-shadow:0 0 70px 8px var(--glow,rgba(216,178,106,.28)),
+               inset -14px -18px 44px rgba(0,0,0,.6),
+               inset 10px 12px 34px rgba(255,255,255,.16)}
+  #orb:active{transform:scale(.955)}
+  #orb::after{content:'';position:absolute;inset:-14%;border-radius:50%;
+    background:radial-gradient(circle,var(--glow,rgba(216,178,106,.22)) 0%,transparent 62%);
+    animation:breathe 4.5s ease-in-out infinite;pointer-events:none}
+  @keyframes breathe{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+
+  .clickhint{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.14em;margin-top:4px}
+
+  /* ══ 右：生成器 ══ */
+  #right{display:flex;flex-direction:column;border:1px solid var(--dim);border-radius:4px;
+    background:linear-gradient(165deg,rgba(14,19,42,.72),rgba(5,8,18,.9));overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 30px 70px rgba(0,0,0,.5)}
+  #listhead{padding:16px 20px 12px;border-bottom:1px solid var(--dim);
+    display:flex;justify-content:space-between;align-items:center}
+  #listhead b{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--muted);font-weight:400}
+  #list{overflow-y:auto;flex:1;scrollbar-width:thin;padding-bottom:56px}
+  #list::-webkit-scrollbar{width:4px}
+  #list::-webkit-scrollbar-thumb{background:rgba(216,178,106,.25);border-radius:2px}
+
+  .row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;
+    padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.04);
+    transition:background .2s;position:relative}
+  .row.locked{opacity:.34}
+  .row.buyable{background:rgba(216,178,106,.055)}
+  .idx{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+  .row.buyable .idx{color:var(--gold)}
+  .nm{font-size:14px;letter-spacing:.03em}
+  .sub{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.06em;margin-top:3px}
+  .cnt{font-family:var(--mono);font-size:11px;color:var(--gold);margin-left:6px}
+  .buy{border:1px solid rgba(216,178,106,.3);background:rgba(216,178,106,.06);
+    color:#e9d9b4;font-family:var(--mono);font-size:11px;padding:7px 12px;border-radius:3px;
+    cursor:pointer;transition:.16s;white-space:nowrap;letter-spacing:.02em}
+  .buy:hover:not(:disabled){background:rgba(216,178,106,.16);border-color:var(--gold)}
+  .buy:disabled{opacity:.3;cursor:default}
+  .buy.afford{background:var(--gold);color:#14161f;border-color:var(--gold);font-weight:600}
+  .buy.afford:hover{background:#e8c883}
+
+  #ads{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--dim)}
+  .adbtn{flex:1;padding:10px;border-radius:3px;font-family:var(--sans);font-size:11.5px;
+    letter-spacing:.06em;cursor:pointer;transition:.2s;
+    background:rgba(111,208,224,.06);border:1px solid rgba(111,208,224,.22);color:#9fd8e2}
+  .adbtn:hover{background:rgba(111,208,224,.14);color:#c8eef4}
+  .adbtn:disabled{opacity:.3;cursor:default}
+
+  /* ══ 浮字 / 遮罩 ══ */
+  .float{position:fixed;font-family:var(--mono);font-size:14px;color:var(--gold);
+    pointer-events:none;z-index:60;animation:rise 1s ease-out forwards}
+  @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-52px)}}
+
+  #veil{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(2,3,9,.84);backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .4s}
+  #veil.on{opacity:1;pointer-events:auto}
+  #adbox{width:min(340px,100%);padding:28px;text-align:center;border-radius:4px;
+    border:1px dashed rgba(255,255,255,.18);background:rgba(12,16,30,.96)}
+  #adbox .t{font-family:var(--mono);font-size:36px;color:var(--gold);margin-bottom:10px}
+  #adbox .l{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#4d5466}
+
+  #toast{position:fixed;left:50%;top:8%;transform:translateX(-50%);z-index:70;
+    padding:11px 20px;border-radius:100px;font-size:12px;letter-spacing:.05em;color:#f0e6cf;
+    background:rgba(10,13,24,.92);border:1px solid rgba(216,178,106,.24);
+    box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;transition:opacity .4s;pointer-events:none}
+  #toast.on{opacity:1}
+
+  @media (max-width:820px){
+    #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px;max-height:none}
+    #left{padding:18px 20px}
+    #energy{font-size:36px}
+    #orb{width:min(140px,26vh)}
+    .tierline h1{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="left">
+    <div>
+      <div class="eyebrow">COSMIC IDLE · 从夸克到宇宙</div>
+      <div class="tierline"><h1 id="tierName">夸克</h1><span id="tierIdx">STAGE 01 / 10</span></div>
+    </div>
+
+    <div>
+      <div id="energy">0</div>
+      <div id="rate">每秒 +0</div>
+    </div>
+
+    <div id="orbwrap"><div id="orb"></div></div>
+    <div class="clickhint">点击核心 · 凝聚能量</div>
+  </section>
+
+  <section id="right">
+    <div id="listhead">
+      <b>STRUCTURE · 结构</b>
+      <b id="progress">1 / 10</b>
+    </div>
+    <div id="list"></div>
+    <div id="ads">
+      <button class="adbtn" id="adBoost">看广告 · 产出 ×3 / 60秒</button>
+      <button class="adbtn" id="adOffline">看广告 · 离线收益 ×2</button>
+    </div>
+  </section>
+</div>
+
+<div id="veil"><div id="adbox"></div></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ══════════════ 数据 ══════════════ */
+const TIERS = [
+  { n:'夸克',   fact:'夸克永远无法被单独观测到',           col:['#ffeec2','#c98a2e','#3a2108'], glow:'rgba(216,178,106,.30)' },
+  { n:'质子',   fact:'宇宙中 90% 以上的可见物质是氢',       col:['#ffd9d0','#c96a4e','#3d1a10'], glow:'rgba(216,120,90,.30)' },
+  { n:'原子',   fact:'你身体里的每个原子，都来自某颗死去的恒星', col:['#d7f0ff','#4f9fd6','#0d2f4a'], glow:'rgba(90,170,230,.32)' },
+  { n:'分子',   fact:'星际空间已发现 200 多种分子',          col:['#e6dcff','#8a6fd6','#241a45'], glow:'rgba(140,110,220,.32)' },
+  { n:'尘埃',   fact:'星际尘埃遮蔽了银河系的中心',           col:['#f0e2c8','#b08a52','#3a2a12'], glow:'rgba(190,150,90,.30)' },
+  { n:'星子',   fact:'地球是由无数星子反复撞击长成的',        col:['#ffd8c6','#c4713f','#3d1f0d'], glow:'rgba(200,110,60,.32)' },
+  { n:'行星',   fact:'已确认的系外行星超过 5000 颗',          col:['#cfe4ff','#3f74c9','#0d1f3d'], glow:'rgba(70,120,210,.34)' },
+  { n:'恒星',   fact:'银河系每年大约诞生 7 颗新恒星',         col:['#fff3c4','#ffb01f','#5e2a00'], glow:'rgba(255,180,50,.42)' },
+  { n:'星系',   fact:'可观测宇宙中有上千亿个星系',            col:['#ffe0f2','#b45fa8','#33102c'], glow:'rgba(190,90,170,.36)' },
+  { n:'宇宙',   fact:'宇宙没有中心，也没有边界',              col:['#f2f6ff','#8fa4d8','#1a2038'], glow:'rgba(180,200,255,.40)' }
+];
+
+const BASE_COST = 8, TIER_COST = 6.5, OWN_COST = 1.14;
+const BASE_PROD = 0.5, TIER_PROD = 6.2;
+
+const state = {
+  energy: 0, total: 0, clickPower: 1, boostUntil: 0, offlineMul: 1,
+  owned: new Array(TIERS.length).fill(0),
+  maxTier: 0, lastSave: Date.now(), adUsed: {}
+};
+
+const $ = id => document.getElementById(id);
+const orb = $('orb'), energyEl = $('energy'), rateEl = $('rate');
+const listEl = $('list'), tierNameEl = $('tierName'), tierIdxEl = $('tierIdx');
+const progEl = $('progress'), toastEl = $('toast');
+
+/* ══════════════ 数字格式 ══════════════ */
+const UNITS = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd'];
+function fmt(n){
+  if (!isFinite(n)) return '∞';
+  if (n < 1000) return n < 10 ? n.toFixed(n < 1 ? 2 : 1) : Math.floor(n).toString();
+  let i = 0;
+  while (n >= 1000 && i < UNITS.length-1){ n /= 1000; i++; }
+  return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + UNITS[i];
+}
+
+/* ══════════════ 数值 ══════════════ */
+function costOf(i){ return BASE_COST * Math.pow(TIER_COST, i) * Math.pow(OWN_COST, state.owned[i]); }
+function prodOf(i){ return BASE_PROD * Math.pow(TIER_PROD, i) * state.owned[i]; }
+function tierRate(){ let s = 0; for (let i=0;i<TIERS.length;i++) s += prodOf(i); return s; }
+function boostMul(){ return Date.now() < state.boostUntil ? 3 : 1; }
+function totalRate(){ return tierRate() * boostMul(); }
+function unlocked(i){ return i === 0 || state.owned[i-1] >= Math.max(3, i * 2); }
+
+/* ══════════════ 渲染 ══════════════ */
+let rows = [];
+function buildList(){
+  listEl.innerHTML = '';
+  rows = TIERS.map((t,i) => {
+    const row = document.createElement('div');
+    row.className = 'row locked';
+    row.innerHTML = `
+      <div class="idx">${String(i+1).padStart(2,'0')}</div>
+      <div>
+        <div class="nm">${t.n}<span class="cnt"></span></div>
+        <div class="sub"></div>
+      </div>
+      <button class="buy"></button>`;
+    listEl.appendChild(row);
+    const buy = row.querySelector('.buy');
+    buy.onclick = () => purchase(i);
+    return { row, buy, cnt: row.querySelector('.cnt'), sub: row.querySelector('.sub') };
+  });
+}
+
+function render(){
+  energyEl.textContent = fmt(state.energy);
+  rateEl.textContent = '每秒 +' + fmt(totalRate());
+
+  for (let i=0;i<TIERS.length;i++){
+    const r = rows[i], t = TIERS[i];
+    const open = unlocked(i);
+    r.row.classList.toggle('locked', !open);
+    if (!open){
+      r.cnt.textContent = '';
+      r.sub.textContent = '需要 ' + t.n.replace(t.n,'') + (i>0 ? TIERS[i-1].n + ' ×' + Math.max(3,i*2) : '');
+      r.buy.textContent = '🔒';
+      r.buy.disabled = true;
+      r.buy.classList.remove('afford');
+      continue;
+    }
+    const c = costOf(i);
+    const can = state.energy >= c;
+    r.cnt.textContent = state.owned[i] > 0 ? '× ' + state.owned[i] : '';
+    r.sub.textContent = state.owned[i] > 0
+      ? '+' + fmt(prodOf(i)) + ' / 秒'
+      : '+' + fmt(BASE_PROD * Math.pow(TIER_PROD, i)) + ' / 秒 每单位';
+    r.buy.textContent = fmt(c);
+    r.buy.disabled = !can;
+    r.buy.classList.toggle('afford', can);
+    r.row.classList.toggle('buyable', can && state.owned[i] === 0);
+  }
+
+  // 最高阶展示
+  let m = 0;
+  for (let i=0;i<TIERS.length;i++) if (state.owned[i] > 0) m = i;
+  state.maxTier = m;
+  const t = TIERS[m];
+  tierNameEl.textContent = t.n;
+  tierIdxEl.textContent = 'STAGE ' + String(m+1).padStart(2,'0') + ' / ' + TIERS.length;
+  orb.style.setProperty('--o1', t.col[0]);
+  orb.style.setProperty('--o2', t.col[1]);
+  orb.style.setProperty('--o3', t.col[2]);
+  orb.style.setProperty('--glow', t.glow);
+  progEl.textContent = (m+1) + ' / ' + TIERS.length;
+}
+
+/* ══════════════ 交互 ══════════════ */
+function floatText(text, x, y){
+  const d = document.createElement('div');
+  d.className = 'float';
+  d.textContent = text;
+  d.style.left = (x - 16) + 'px';
+  d.style.top = y + 'px';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1000);
+}
+
+let clickFx = 0;
+orb.addEventListener('pointerdown', e => {
+  const gain = state.clickPower * (1 + tierRate() * 0.05);
+  state.energy += gain; state.total += gain;
+  floatText('+' + fmt(gain), e.clientX, e.clientY - 12);
+  orb.style.transform = 'scale(.93)';
+  setTimeout(() => { orb.style.transform = ''; }, 90);
+  if (++clickFx % 3 === 0) render();
+  energyEl.textContent = fmt(state.energy);
+});
+
+function purchase(i){
+  const c = costOf(i);
+  if (state.energy < c) return;
+  state.energy -= c;
+  state.owned[i]++;
+  render();
+  if (i === state.maxTier && state.owned[i] === 1){
+    toast(TIERS[i].fact);
+  }
+}
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove('on'), 3400);
+}
+
+/* ══════════════ 广告占位 ══════════════ */
+function playAd(onDone){
+  const veil = $('veil'), box = $('adbox');
+  let left = 3;
+  box.innerHTML = `<div class="t">3</div><div class="l">模拟广告 · 正式上架替换为 SDK</div>`;
+  veil.classList.add('on');
+  const tick = setInterval(() => {
+    left--;
+    box.querySelector('.t').textContent = left > 0 ? left : '✓';
+    if (left <= 0){ clearInterval(tick); setTimeout(() => { veil.classList.remove('on'); onDone(); }, 350); }
+  }, 1000);
+}
+
+$('adBoost').onclick = () => playAd(() => {
+  state.boostUntil = Date.now() + 60000;
+  toast('产出 ×3 · 60 秒');
+  render();
+});
+$('adOffline').onclick = () => playAd(() => {
+  state.offlineMul = 2;
+  toast('离线收益已加倍');
+});
+
+/* ══════════════ 循环与存档 ══════════════ */
+const SAVE_KEY = 'cqi_save_v1';
+function save(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      e: state.energy, t: state.total, o: state.owned, ts: Date.now(), om: state.offlineMul
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.o)) return null;
+    state.energy = d.e || 0; state.total = d.t || 0;
+    state.owned = d.o.map(v => v|0);
+    state.offlineMul = d.om || 1;
+    return d.ts;
+  }catch(e){ return null; }
+}
+
+let acc = 0, saveAcc = 0;
+let lastTick = performance.now();
+function tick(now){
+  let dt = Math.max(0, Math.min((now - lastTick) / 1000, 0.1));
+  lastTick = now;
+  const gain = totalRate() * dt * state.offlineMul;
+  state.energy += gain; state.total += gain;
+
+  acc += dt;
+  if (acc > 0.1){ acc = 0; render(); }
+  saveAcc += dt;
+  if (saveAcc > 4){ saveAcc = 0; save(); }
+
+  requestAnimationFrame(tick);
+}
+
+/* ══════════════ 启动 ══════════════ */
+buildList();
+const ts = load();
+if (ts){
+  const secs = Math.min((Date.now() - ts) / 1000, 8 * 3600);
+  const gain = tierRate() * secs * 0.5 * state.offlineMul;
+  if (gain > 0 && secs > 30){
+    state.energy += gain;
+    setTimeout(() => toast('离线 ' + Math.floor(secs/60) + ' 分钟 · 获得 ' + fmt(gain) + ' 能量'), 600);
+  }
+} else {
+  state.owned[0] = 1;
+}
+render();
+requestAnimationFrame(tick);
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+})();
+</script>
+</body>
+</html>

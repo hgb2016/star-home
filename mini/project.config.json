@@ -1,0 +1,25 @@
+{
+  "description": "星轨：新家园 — 微信小游戏",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true,
+    "showShadowRootInWxmlPanel": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "game",
+  "simulatorType": "wechat",
+  "simulatorPluginLibVersion": {},
+  "appid": "wx7d8b8404f517ce96",
+  "projectname": "star-home",
+  "condition": {}
+}

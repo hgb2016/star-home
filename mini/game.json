@@ -1,0 +1,8 @@
+{
+  "showStatusBar": false,
+  "networkTimeout": {
+    "request": 5000,
+    "downloadFile": 10000
+  },
+  "deviceOrientation": "landscape"
+}

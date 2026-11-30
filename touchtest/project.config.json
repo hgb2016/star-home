@@ -1,0 +1,9 @@
+{
+  "description": "触摸测试",
+  "setting": { "urlCheck": false, "es6": true, "minified": false },
+  "compileType": "game",
+  "simulatorType": "wechat",
+  "appid": "touristappid",
+  "projectname": "touch-test",
+  "condition": {}
+}

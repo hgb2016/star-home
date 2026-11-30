@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#04050c">
+<title>Cosmic Games · 三款宇宙小游戏</title>
+<style>
+  :root{
+    --void:#04050c; --ink:#ece7db; --muted:#7a8192; --gold:#d8b26a; --cyan:#6fd0e0;
+    --line:rgba(255,255,255,.08);
+    --mono:"SF Mono","JetBrains Mono",Menlo,monospace;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+    --serif:"Songti SC","Noto Serif SC",Georgia,serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:var(--void);color:var(--ink);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  header,#list,a.card{min-width:0;max-width:100%}
+  body{padding:34px 20px 48px;background:radial-gradient(130% 90% at 50% 0%,#131d44 0%,#080c1d 38%,#020309 100%);
+    min-height:100vh}
+  #wrap{position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.8;
+    background-repeat:repeat;background-size:460px 460px;
+    background-image:
+      radial-gradient(1.3px 1.3px at 40px 60px, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 210px 140px, rgba(200,220,255,.42), transparent),
+      radial-gradient(1.5px 1.5px at 380px 260px, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 110px 380px, rgba(235,220,255,.38), transparent),
+      radial-gradient(1.2px 1.2px at 460px 190px, rgba(255,242,214,.42), transparent)}
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.07;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  header{text-align:center;margin-bottom:30px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--gold);opacity:.9}
+  h1{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:.08em;margin:12px 0 10px}
+  .sub{font-size:12.5px;color:var(--muted);line-height:1.8;letter-spacing:.03em}
+
+  #list{display:block}
+  a.card{display:block;width:100%;text-decoration:none;color:inherit;position:relative;margin-bottom:14px;
+    padding:20px 22px;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    background:linear-gradient(158deg,rgba(20,26,52,.86),rgba(7,10,20,.94));
+    transition:transform .16s ease,border-color .2s,box-shadow .25s}
+  a.card:active{transform:scale(.985)}
+  a.card::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 88% 0%, var(--tint,rgba(216,178,106,.10)), transparent 62%)}
+  a.card:hover{border-color:rgba(216,178,106,.34)}
+  .num{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--gold);opacity:.85}
+  .title{font-family:var(--serif);font-size:20px;letter-spacing:.06em;margin:7px 0 6px}
+  .desc{font-size:12px;color:#939cad;line-height:1.75;letter-spacing:.02em;overflow-wrap:anywhere}
+  .meta{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#7f8798;
+    border:1px solid rgba(255,255,255,.09);padding:4px 9px;border-radius:100px}
+  .tag.hot{color:var(--cyan);border-color:rgba(111,208,224,.3);background:rgba(111,208,224,.06)}
+  @media (max-width:430px){ .go{display:none} .desc{padding-right:0} }
+  .go{position:absolute;right:22px;top:50%;transform:translateY(-50%);
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--gold);opacity:.5}
+  a.card:hover .go{opacity:1}
+
+  footer{margin-top:20px;text-align:center;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:#4b5265;line-height:2.2}
+</style>
+</head>
+<body>
+ <div id="wrap">
+  <header>
+    <div class="eyebrow">COSMIC GAMES</div>
+    <h1>三款宇宙小游戏</h1>
+    <div class="sub">点开即玩，无需下载 · 建议把手机横过来玩《星轨》</div>
+  </header>
+
+  <div id="list">
+    <a class="card" href="games/04-star-home/index.html" style="--tint:rgba(120,230,255,.16)">
+      <div class="num">04 · 引力弹弓 · 正式方向</div>
+      <div class="title">星轨：新家园</div>
+      <div class="desc">用引力弹弓穿越太阳系，为人类找到新的家园。8 章 48 关，8 个真实天体。</div>
+      <div class="meta">
+        <span class="tag hot">旗舰</span>
+        <span class="tag">48 关</span>
+        <span class="tag">横屏</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+
+    <a class="card" href="h5/" style="--tint:rgba(111,208,224,.18)">
+      <div class="num">06 · H5 版 · 手机浏览器</div>
+      <div class="title">星轨：新家园（H5）</div>
+      <div class="desc">和微信小游戏同一套代码的 H5 版本。手机浏览器直接打开，自动横屏适配、竖屏提示、禁手势缩放。</div>
+      <div class="meta">
+        <span class="tag hot">推荐</span>
+        <span class="tag">H5</span>
+        <span class="tag">66 关</span>
+        <span class="tag">横屏</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+
+    <a class="card" href="mini/index.html" style="--tint:rgba(150,235,255,.14)">
+      <div class="num">05 · 小游戏版 · Canvas HUD</div>
+      <div class="title">星轨：新家园（微信对标版）</div>
+      <div class="desc">界面全部改为 Canvas 绘制，与微信小游戏完全同构。用于移植验证与真机测试。</div>
+      <div class="meta">
+        <span class="tag">移植版</span>
+        <span class="tag">横屏</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+
+    <a class="card" href="games/03-orbital/index.html" style="--tint:rgba(111,208,224,.13)">
+      <div class="num">03 · 引力弹弓（旧版原型）</div>
+      <div class="title">星轨</div>
+      <div class="desc">用真实的引力弹弓，重走人类探测器走过的航线。48 关，8 章。</div>
+      <div class="meta">
+        <span class="tag">原型</span>
+        <span class="tag">48 关</span>
+        <span class="tag">横屏</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+
+    <a class="card" href="games/01-cosmic-merge/index.html" style="--tint:rgba(216,178,106,.12)">
+      <div class="num">01 · 物理合并</div>
+      <div class="title">星球合成</div>
+      <div class="desc">两个相同天体撞在一起就会合成更大的天体，从陨石一路合到太阳。</div>
+      <div class="meta">
+        <span class="tag">竖屏</span>
+        <span class="tag">2–6 分钟</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+
+    <a class="card" href="games/02-cosmic-idle/index.html" style="--tint:rgba(150,120,220,.12)">
+      <div class="num">02 · 增量放置</div>
+      <div class="title">从夸克到宇宙</div>
+      <div class="desc">点击凝聚能量，一层层搭出整个宇宙。10 个阶段，有离线收益。</div>
+      <div class="meta">
+        <span class="tag">竖屏</span>
+        <span class="tag">可挂机</span>
+      </div>
+      <div class="go">PLAY →</div>
+    </a>
+  </div>
+
+  <footer>
+    LOCAL DEV SERVER<br>
+    手机与本机需在同一 Wi-Fi
+  </footer>
+ </div>
+</body>
+</html>

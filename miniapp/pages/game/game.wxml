@@ -1,0 +1,59 @@
+<!-- 全部使用小程序原生组件，点击由框架处理，不存在手搓命中判定的问题 -->
+<view class="root">
+
+  <view class="hud">
+    <view class="left">
+      <text class="ch">CHAPTER {{chNo}} · {{chapter}}</text>
+      <text class="mission">{{mission}}</text>
+    </view>
+    <view class="right">
+      <view class="stat"><text class="k">LEVEL</text><text class="v">{{li+1}} / {{total}}</text></view>
+      <view class="stat"><text class="k">BEACON</text><text class="v">{{beaconGot}} / {{beaconTotal}}</text></view>
+      <view class="stat"><text class="k">STARS</text><text class="v gold">{{stars}} / {{totalStars}}</text></view>
+    </view>
+  </view>
+
+  <view class="stage">
+    <canvas type="2d" id="cv"
+            style="width:{{cw}}px;height:{{ch}}px"
+            bindtouchstart="onTouchStart"
+            bindtouchmove="onTouchMove"
+            bindtouchend="onTouchEnd"></canvas>
+  </view>
+
+  <view class="foot">
+    <text class="fact">{{fact}}</text>
+    <view class="actions">
+      <button class="btn ghost" size="mini" bindtap="onRetry">重试</button>
+      <button class="btn ghost" size="mini" bindtap="onSkip">跳过本关</button>
+    </view>
+  </view>
+
+  <!-- 标题页：原生按钮 -->
+  <view class="veil" wx:if="{{screen==='title'}}">
+    <view class="logo">
+      <text class="eyebrow">STAR HOME</text>
+      <text class="title">星轨 · 新家园</text>
+      <text class="sub">用引力弹弓穿越太阳系，为人类找到新的家园</text>
+    </view>
+    <button class="btn primary" bindtap="onStart">开始任务</button>
+    <text class="hint">已获得 {{stars}} / {{totalStars}} 星</text>
+  </view>
+
+  <!-- 结算：原生按钮 -->
+  <view class="veil" wx:if="{{screen==='win'}}">
+    <view class="panel">
+      <text class="k">TRAJECTORY LOCKED</text>
+      <text class="ptitle">{{chapter}}</text>
+      <view class="stars">
+        <text class="{{winStars>=1?'on':'off'}}">★</text>
+        <text class="{{winStars>=2?'on':'off'}}">★</text>
+        <text class="{{winStars>=3?'on':'off'}}">★</text>
+      </view>
+      <text class="pinfo">{{beaconGot}} / {{beaconTotal}} 信标 · 第 {{li+1}} 站</text>
+      <text class="pfact">{{fact}}</text>
+      <button class="btn primary" bindtap="onNext">{{last?'再来一次':'下一关'}}</button>
+    </view>
+  </view>
+
+</view>

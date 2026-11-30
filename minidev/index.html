@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星轨：新家园 · 小游戏本地调试</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#020309;
+    font-family:-apple-system,"PingFang SC",sans-serif}
+  canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<!-- CLOCK -->
+<script>
+  /* 浏览器调试壳在 minidev/，素材在 mini/ 下，需要告诉渲染器根路径 */
+  window.SH = window.SH || {};
+  SH.ASSET_BASE = '../mini/';
+</script>
+<script src="../mini/js/levels.js"></script>
+<script src="../mini/js/adapter.js"></script>
+<script src="../mini/js/ui.js"></script>
+<script src="../mini/js/audio.js"></script>
+<script src="../mini/js/bodies.js"></script>
+<script src="../mini/js/core.js"></script>
+<script>
+  /* 浏览器壳：模拟 WeChat 的 require（模块已用 script 标签加载，这里只执行入口副作用） */
+  window.require = function(){};
+</script>
+<script src="game.js"></script>
+</body>
+</html>

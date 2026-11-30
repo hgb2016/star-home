@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020309">
+<meta name="description" content="星轨：新家园 —— 用引力弹弓穿越太阳系，为人类找到新的家园">
+<title>星轨：新家园</title>
+<style>
+  *{ -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden; background:#020309;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-user-select:none; user-select:none;
+    overscroll-behavior:none;              /* 禁止下拉刷新 */
+    position:fixed; inset:0;               /* 禁止 iOS 橡皮筋滚动 */
+  }
+  #cv{ display:block; width:100%; height:100%; touch-action:none; }
+
+  /* 竖屏提示：这个游戏是 3:2，横屏体验才对 */
+  #rotate{
+    position:fixed; inset:0; z-index:10;
+    background:radial-gradient(120% 90% at 50% 40%,#101a3e,#05070f 65%,#020309);
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; color:#ece7db; text-align:center; padding:24px;
+  }
+  #rotate.on{ display:flex; }
+  #rotate .ico{ font-size:44px; opacity:.9; animation:turn 2.2s ease-in-out infinite; }
+  @keyframes turn{ 0%,40%{ transform:rotate(0) } 60%,100%{ transform:rotate(90deg) } }
+  #rotate h1{ margin:0; font-size:19px; font-weight:600; letter-spacing:1px; }
+  #rotate p{ margin:0; font-size:12.5px; color:#7a8192; line-height:1.7; }
+
+  /* 加载态 */
+  #boot{
+    position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:#020309; color:#d8b26a; font-size:12px; letter-spacing:3px;
+    transition:opacity .4s ease; font-family:monospace;
+  }
+  #boot.gone{ opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<div id="rotate">
+  <div class="ico">📱</div>
+  <h1>请横屏游玩</h1>
+  <p>这款游戏是 3:2 横屏设计的<br>把手机转过来获得完整视野</p>
+</div>
+
+<div id="boot">LOADING</div>
+
+<script>
+  /* 素材根路径：H5 目录与 mini 目录同级 */
+  window.SH = window.SH || {};
+  SH.ASSET_BASE = '../mini/';
+</script>
+
+<script src="../mini/js/levels.js"></script>
+<script src="../mini/js/adapter.js"></script>
+<script src="../mini/js/ui.js"></script>
+<script src="../mini/js/audio.js"></script>
+<script src="../mini/js/bodies.js"></script>
+<script src="../mini/js/core.js"></script>
+
+<script>
+(function(){
+  /* ── 竖屏提示 ── */
+  var rot = document.getElementById('rotate');
+  function checkOrient(){
+    // 宽高比 < 1 且宽度较小 → 手机竖屏
+    var portrait = window.innerHeight > window.innerWidth * 1.05;
+    rot.classList.toggle('on', portrait && window.innerWidth < 900);
+  }
+  window.addEventListener('resize', checkOrient);
+  window.addEventListener('orientationchange', function(){ setTimeout(checkOrient, 150); });
+  checkOrient();
+
+  /* ── 遮住浏览器默认手势 ── */
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
+  document.addEventListener('touchmove', function(e){
+    if (e.touches.length > 1) e.preventDefault();       // 双指缩放
+  }, { passive:false });
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  // 双击缩放
+  var lastTap = 0;
+  document.addEventListener('touchend', function(e){
+    var now = Date.now();
+    if (now - lastTap < 300) e.preventDefault();
+    lastTap = now;
+  }, { passive:false });
+
+  /* ── 隐藏加载态 ── */
+  function hideBoot(){
+    var b = document.getElementById('boot');
+    if (b){ b.classList.add('gone'); setTimeout(function(){ b.remove(); }, 500); }
+  }
+  if (document.readyState === 'complete') setTimeout(hideBoot, 260);
+  else window.addEventListener('load', function(){ setTimeout(hideBoot, 260); });
+
+  /* ── 切到后台时停掉循环音，回来恢复 ── */
+  document.addEventListener('visibilitychange', function(){
+    if (!window.SH || !SH.Audio) return;
+    if (document.hidden) SH.Audio.stopAllLoops();
+  });
+})();
+</script>
+</body>
+</html>
