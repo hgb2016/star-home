@@ -7,7 +7,7 @@
   var ctx = A.ctx;
 
   /* ── 物理常量（与关卡生成器必须完全一致） ── */
-  var BUILD = 'v13.0';   // 每次修复递增，方便确认跑的是新代码
+  var BUILD = 'v13.1';   // 每次修复递增，方便确认跑的是新代码
   var W = 900, H = 600;
   var G = 5.2e6, SOFT2 = 900, DT = 1/180;
   var MAX_PULL = 300, PULL_K = 1.92, MAX_SPEED = MAX_PULL * PULL_K;   // 拉得更长 = 手指位移→速度更精细
@@ -1703,6 +1703,11 @@
 
   A.onTouch({
     start: function(sx, sy){
+      // 第一次触摸后再启动背景音乐（浏览器自动播放限制）
+      if (!S.musicStarted){
+        S.musicStarted = true;
+        if (SH.Audio) SH.Audio.music(true);
+      }
       if (S.screen !== 'play' || S.flying || S.won) return;
       if (UI._downId) return;                    // 点在按钮上，不参与瞄准
       // 屏幕任意位置都能起手 —— 不再要求点中飞船

@@ -27,6 +27,8 @@
 
   var pool = {};        // 一次性音效实例
   var loops = {};       // 循环音效实例
+  var music = null;     // 背景音乐（MP3，独立通道）
+  var MUSIC_VOL = 0.22; // 压低，不抢音效
   var muted = false;
   var preloaded = false;
 
@@ -117,6 +119,41 @@
     loopVol: function(name){ var a = loops[name]; return a ? a.volume : null; },
     loopRate: function(name){ var a = loops[name]; return a ? a.playbackRate : null; },
 
+    /* ── 背景音乐 ──
+       浏览器有自动播放限制，必须等第一次用户交互后再调用。
+       多次调用是幂等的。 */
+    music: function(on){
+      if (on && !muted){
+        if (!music){
+          try {
+            if (A.isWX && wx.createInnerAudioContext){
+              music = wx.createInnerAudioContext();
+              music.src = (SH.ASSET_BASE || '') + BASE + 'music.mp3';
+              music.loop = true;
+              music.volume = MUSIC_VOL;
+              music.onError(function(){});
+            } else {
+              music = new Audio((SH.ASSET_BASE || '') + BASE + 'music.mp3');
+              music.loop = true;
+              music.volume = MUSIC_VOL;
+            }
+            var p0 = music.play();
+            if (p0 && p0.catch) p0.catch(function(){});
+            return;
+          } catch(e){ music = null; return; }
+        }
+        try {
+          var p = music.play();
+          if (p && p.catch) p.catch(function(){});
+        } catch(e){}
+      } else if (music){
+        try { music.pause(); } catch(e){}
+      }
+    },
+
+    isMusicOn: function(){ return !!(music && !music.paused); },
+    __music: function(){ return music ? { paused: music.paused, ready: music.readyState, err: music.error && music.error.code, vol: music.volume, loop: music.loop, src: (music.src||'').split('/').pop() } : null; },
+
     /* 实时调整播放速率（音高）—— 橡皮筋"越拉越紧"的升调靠这个实现 */
     setLoopRate: function(name, r){
       var a = loops[name];
@@ -152,7 +189,12 @@
 
     setMuted: function(m){
       muted = !!m;
-      if (muted) Aud.stopAllLoops();
+      if (muted){
+        Aud.stopAllLoops();
+        if (music){ try { music.pause(); } catch(e){} }
+      } else {
+        Aud.music(true);           // 取消静音时恢复音乐
+      }
     },
     isMuted: function(){ return muted; }
   };

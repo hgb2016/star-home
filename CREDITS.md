@@ -36,6 +36,15 @@
 
 > **CC-BY 3.0 要求署名。** 上线时商店页需注明"音效：fractilegames (CC-BY 3.0)"。
 
+## 背景音乐
+
+`mini/audio/music.mp3`
+
+- **素材**：[Ambient Loop](https://opengameart.org/content/ambient-relaxing-loop)
+- **作者**：isaiah658
+- **授权**：[CC0](https://creativecommons.org/publicdomain/zero/1.0/)（公共领域，无需署名）
+- **处理**：24.5s 原曲 → 单声道 22.05kHz → 1 秒交叉淡化循环 → 归一化到 -3dB → MP3 64kbps（184KB）
+
 ## 音效（合成部分）
 
 `mini/audio/*.wav`

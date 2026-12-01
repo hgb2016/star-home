@@ -61,7 +61,7 @@ def run(html_path, out_png, driver_path, budget=9000, w=1280, h=860, dpr=2, quer
     subprocess.run(["rm", "-rf", prof], check=False)
 
     base = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-            "--allow-file-access-from-files",
+            "--allow-file-access-from-files", "--autoplay-policy=no-user-gesture-required",
             f"--user-data-dir={prof}", f"--force-device-scale-factor={dpr}",
             f"--virtual-time-budget={budget}"]
     # dump-dom 模式的视口比 screenshot 模式矮 WINDOW_OVERHEAD（headless 的窗口装饰）。
