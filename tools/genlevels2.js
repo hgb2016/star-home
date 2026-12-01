@@ -457,9 +457,7 @@ function main(){
              '  SH.LEVELS = ' + JSON.stringify(out) + ';\n' +
              '})(typeof GameGlobal !== \'undefined\' ? GameGlobal : window);\n';
   fs.writeFileSync(path.join(__dirname,'..','mini','js','levels.js'), js);
-  fs.writeFileSync(path.join(__dirname,'..','miniapp','data','levels.js'),
-                   'module.exports = ' + JSON.stringify(out) + ';\n');
-  console.log(`已写入 mini/js/levels.js 与 miniapp/data/levels.js（${(js.length/1024).toFixed(1)} KB）`);
+  console.log(`已写入 mini/js/levels.js（${(js.length/1024).toFixed(1)} KB）`);
 }
 
 main();
