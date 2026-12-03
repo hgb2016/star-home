@@ -1,5 +1,8 @@
 # Cosmic Games — 宇宙题材小游戏工作区
 
+> **快速恢复上下文 → [`docs/项目状态.md`](docs/项目状态.md)**
+> 线上试玩 → https://hgb2016.github.io/star-home/h5/
+
 三款可直接在浏览器运行的 H5 小游戏 + 一份完整的设计方法论。
 面向海外 H5 平台（Poki / CrazyGames），主打「业余时间开发、零运营、一次做完」。
 
