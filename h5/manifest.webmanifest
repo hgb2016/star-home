@@ -1,0 +1,18 @@
+{
+  "name": "星轨：新家园",
+  "short_name": "星轨",
+  "description": "用引力弹弓穿越太阳系，为人类找到新的家园",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#020309",
+  "theme_color": "#020309",
+  "categories": ["games", "puzzle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
