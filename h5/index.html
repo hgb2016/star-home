@@ -51,6 +51,34 @@
     transition:opacity .4s ease; font-family:monospace;
   }
   #boot.gone{ opacity:0; pointer-events:none; }
+
+  /* ── 安装引导 ── */
+  #install{
+    position:fixed; left:50%; top:calc(env(safe-area-inset-top,0px) + 10px);
+    transform:translateX(-50%) translateY(-140%);
+    z-index:30; display:flex; align-items:center; gap:10px;
+    padding:9px 10px 9px 14px; border-radius:12px;
+    background:rgba(16,22,44,.94); border:1px solid rgba(216,178,106,.35);
+    box-shadow:0 8px 28px rgba(0,0,0,.5); backdrop-filter:blur(10px);
+    color:#ece7db; font-size:12.5px; max-width:min(94vw,430px);
+    transition:transform .38s cubic-bezier(.2,.9,.3,1.1), opacity .3s;
+    opacity:0; pointer-events:none;
+  }
+  #install.on{ transform:translateX(-50%) translateY(0); opacity:1; pointer-events:auto; }
+  #install .ico{ width:22px; height:22px; border-radius:6px; flex:0 0 auto; }
+  #install .txt{ line-height:1.35; }
+  #install .txt b{ color:#d8b26a; font-weight:600; }
+  #install .sub{ font-size:10.5px; color:#8a93a6; margin-top:1px; }
+  #install .act{
+    flex:0 0 auto; padding:7px 14px; border-radius:8px; border:none;
+    background:#d8b26a; color:#11131d; font-size:12px; font-weight:600;
+    font-family:inherit; cursor:pointer;
+  }
+  #install .act:active{ opacity:.8; }
+  #install .no{
+    flex:0 0 auto; background:none; border:none; color:#6b7385;
+    font-size:18px; line-height:1; padding:4px 2px; cursor:pointer; font-family:inherit;
+  }
 </style>
 </head>
 <body>
@@ -64,6 +92,16 @@
 </div>
 
 <div id="boot">LOADING</div>
+
+<div id="install">
+  <img class="ico" src="icons/icon-192.png" alt="">
+  <div class="txt">
+    <div id="insTitle">安装到桌面，随时开玩</div>
+    <div class="sub" id="insSub">离线也能玩，不占浏览器标签</div>
+  </div>
+  <button class="act" id="insGo">安装</button>
+  <button class="no" id="insNo" aria-label="关闭">×</button>
+</div>
 
 <script>
   /* 素材根路径：H5 目录与 mini 目录同级 */
@@ -112,6 +150,96 @@
   }
   if (document.readyState === 'complete') setTimeout(hideBoot, 260);
   else window.addEventListener('load', function(){ setTimeout(hideBoot, 260); });
+
+  /* ── PWA：安装引导 ──
+     1) Chrome/Edge/Android：监听 beforeinstallprompt，拿到事件后自己控制弹出时机
+     2) iOS Safari：没有该事件，改为提示「分享 → 添加到主屏幕」
+     3) 已安装（standalone）或近期拒绝过：不显示 */
+  (function(){
+    var KEY = 'sh_install_dismissed_at';
+    var box = document.getElementById('install');
+    var go  = document.getElementById('insGo');
+    var no  = document.getElementById('insNo');
+    var tEl = document.getElementById('insTitle');
+    var sEl = document.getElementById('insSub');
+    if (!box) return;
+
+    function standalone(){
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true;
+    }
+    function recentlyDismissed(){
+      try {
+        var t = parseInt(localStorage.getItem(KEY) || '0', 10);
+        return t && (Date.now() - t) < 7*24*3600*1000;   // 7 天内不再打扰
+      } catch(e){ return false; }
+    }
+    function isIOS(){
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    if (standalone() || recentlyDismissed()) return;
+
+    var deferred = null;
+    var iosMode = isIOS() && !deferred;
+
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      deferred = e;
+      iosMode = false;
+      maybeShow();
+    });
+    window.addEventListener('appinstalled', function(){
+      hide(); try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
+    });
+
+    // 时机：等玩家真的开始玩（进入过 play 画面），不打扰首次加载
+    var played = false, shown = false;
+    function maybeShow(){
+      if (shown || standalone() || recentlyDismissed()) return;
+      if (!deferred && !iosMode) return;      // 浏览器没给可安装信号，就不硬推
+      shown = true;
+      if (iosMode){
+        tEl.innerHTML = '添加到主屏幕';
+        sEl.innerHTML = '点底部 <b>分享</b> → <b>添加到主屏幕</b>';
+        go.textContent = '知道了';
+      } else {
+        tEl.innerHTML = '安装到桌面，随时开玩';
+        sEl.textContent = '离线也能玩，不占浏览器标签';
+        go.textContent = '安装';
+      }
+      box.classList.add('on');
+    }
+    function hide(){ box.classList.remove('on'); }
+
+    go.addEventListener('click', function(){
+      if (iosMode){ hide(); return; }
+      if (!deferred){ hide(); return; }
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if (r && r.outcome === 'accepted') hide();
+        else { try { localStorage.setItem(KEY, String(Date.now())); } catch(e){} hide(); }
+      });
+      deferred = null;
+    });
+    no.addEventListener('click', function(){
+      try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
+      hide();
+    });
+
+    // iOS 无法检测可安装性，直接按"玩过一会儿"触发
+    if (iosMode){
+      setTimeout(function(){ if (played) maybeShow(); }, 12000);
+    }
+    // 轮询游戏状态，等进入过 play 再提示
+    var iv = setInterval(function(){
+      if (!window.SH || !SH.__screen) return;
+      var sc = SH.__screen();
+      if (sc && sc.indexOf('play') === 0){ played = true; }
+      if (played && (deferred || iosMode)){ maybeShow(); clearInterval(iv); }
+    }, 1000);
+  })();
 
   /* ── PWA：注册 Service Worker（离线缓存） ── */
   if ('serviceWorker' in navigator){
